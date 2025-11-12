@@ -1,0 +1,177 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Animal Predictor</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+<style>
+    body {
+        background-image: url('/static/anusha-barwa-ppKcYi1CXcI-unsplash.jpg');
+        background-size: cover;
+        background-position: center;
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        padding: 0;
+    }
+
+    #Form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        width: 400px;
+        margin: 100px auto;
+        background-color: rgba(255,255,255,0.2);
+        padding: 30px;
+        border-radius: 15px;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .one {
+        height: 50px;
+        border-radius: 10px;
+        text-align: center;
+        font-size: 18px;
+        color: maroon;
+        border: none;
+        outline: none;
+        background-color: rgba(255,255,255,0.8);
+        transition: all 0.2s ease-in-out;
+    }
+
+    .one:focus {
+        box-shadow: 0 0 10px rgba(255, 0, 0, 0.4);
+        transform: scale(1.02);
+    }
+
+    .button {
+        height: 45px;
+        border-radius: 10px;
+        border: none;
+        background-color: #222;
+        color: bisque;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    .button:hover {
+        background-color: #b30000;
+        transform: scale(1.05);
+        box-shadow: 0 8px 15px rgba(0,0,0,0.4);
+    }
+
+    /* Card popup */
+    #resultCard {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        background-color: rgba(255,255,255,0.95);
+        border-radius: 15px;
+        padding: 30px;
+        text-align: center;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        transition: transform 0.4s ease, opacity 0.4s ease;
+        opacity: 0;
+        z-index: 1000;
+        width: 300px;
+    }
+
+    #resultCard.show {
+        transform: translate(-50%, -50%) scale(1);
+        opacity: 1;
+    }
+
+    #resultCard img {
+        width: 150px;
+        height: 150px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+
+    #closeCard {
+        cursor: pointer;
+        background-color: #b30000;
+        border: none;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 5px;
+        font-weight: bold;
+        margin-top: 10px;
+    }
+    h2{
+        text-align: center;
+        color:white;
+        margin-top: 10px;
+    }
+</style>
+</head>
+<body>
+
+    <h2>Predict the animal "Cat " or "Dog "</h2>
+<form id="Form">
+    <input class="one" type="text" placeholder="Weight" name="weight" required>
+    <input class="one" type="text" placeholder="Height" name="height" required>
+    <input class="one" type="text" placeholder="Tail Length" name="tail_length" required>
+    <input class="one" type="text" placeholder="Ear Size" name="ear_size" required>
+    <input class="one" type="text" placeholder="Fur Density" name="fur_density" required>
+    <input class="one" type="text" placeholder="Bark Pitch" name="bark_pitch" required>
+    <button type="submit" class="button">Predict</button>
+</form>
+
+<!-- Card popup -->
+<div id="resultCard">
+    <img id="animalImage" src="" alt="Animal">
+    <h2 id="animalName"></h2>
+    <button id="closeCard">Close</button>
+</div>
+
+<script>
+const resultCard = document.getElementById('resultCard');
+const animalImage = document.getElementById('animalImage');
+const animalName = document.getElementById('animalName');
+const closeCard = document.getElementById('closeCard');
+
+document.getElementById('Form').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const response = await fetch('/predict', {
+        method: 'POST',
+        body: formData
+    });
+    const data = await response.json();
+
+    if (data.prediction_text) {
+        // Get animal name from prediction text
+        const nameMatch = data.prediction_text.match(/likely a (\w+)/i);
+        const name = nameMatch ? nameMatch[1] : "Animal";
+
+        // Map animal name to an image (put your images in static folder)
+        const images = {
+            'Dog': '/static/dog.jpg',
+            'Cat': '/static/cat.jpg',
+            'Elephant': '/static/elephant.jpg',
+            'Horse': '/static/horse.jpg'
+        };
+        animalName.textContent = name;
+        animalImage.src = images[name] || '/static/default.jpg';
+
+        resultCard.classList.add('show');
+    } else {
+        alert('Error: ' + data.error);
+    }
+});
+
+// Close button
+closeCard.addEventListener('click', () => {
+    resultCard.classList.remove('show');
+});
+</script>
+
+</body>
+</html>
